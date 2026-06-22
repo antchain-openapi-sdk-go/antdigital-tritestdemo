@@ -8,9 +8,9 @@ import (
 	antchainutil "github.com/antchain-openapi-sdk-go/antchain-util/service"
 )
 
-/**
- * Model for initing client
- */
+// Description:
+//
+// Model for initing client
 type Config struct {
 	// accesskey id
 	AccessKeyId *string `json:"accessKeyId,omitempty" xml:"accessKeyId,omitempty"`
@@ -19,26 +19,66 @@ type Config struct {
 	// security token
 	SecurityToken *string `json:"securityToken,omitempty" xml:"securityToken,omitempty"`
 	// http protocol
+	//
+	// example:
+	//
+	// http
 	Protocol *string `json:"protocol,omitempty" xml:"protocol,omitempty"`
 	// read timeout
+	//
+	// example:
+	//
+	// 10
 	ReadTimeout *int `json:"readTimeout,omitempty" xml:"readTimeout,omitempty"`
 	// connect timeout
+	//
+	// example:
+	//
+	// 10
 	ConnectTimeout *int `json:"connectTimeout,omitempty" xml:"connectTimeout,omitempty"`
 	// http proxy
+	//
+	// example:
+	//
+	// http://localhost
 	HttpProxy *string `json:"httpProxy,omitempty" xml:"httpProxy,omitempty"`
 	// https proxy
+	//
+	// example:
+	//
+	// https://localhost
 	HttpsProxy *string `json:"httpsProxy,omitempty" xml:"httpsProxy,omitempty"`
 	// endpoint
+	//
+	// example:
+	//
+	// cs.aliyuncs.com
 	Endpoint *string `json:"endpoint,omitempty" xml:"endpoint,omitempty"`
 	// proxy white list
+	//
+	// example:
+	//
+	// http://localhost
 	NoProxy *string `json:"noProxy,omitempty" xml:"noProxy,omitempty"`
 	// max idle conns
+	//
+	// example:
+	//
+	// 3
 	MaxIdleConns *int `json:"maxIdleConns,omitempty" xml:"maxIdleConns,omitempty"`
 	// user agent
+	//
+	// example:
+	//
+	// Alibabacloud/1
 	UserAgent *string `json:"userAgent,omitempty" xml:"userAgent,omitempty"`
 	// socks5 proxy
 	Socks5Proxy *string `json:"socks5Proxy,omitempty" xml:"socks5Proxy,omitempty"`
 	// socks5 network
+	//
+	// example:
+	//
+	// TCP
 	Socks5NetWork *string `json:"socks5NetWork,omitempty" xml:"socks5NetWork,omitempty"`
 	// 长链接最大空闲时长
 	MaxIdleTimeMillis *int `json:"maxIdleTimeMillis,omitempty" xml:"maxIdleTimeMillis,omitempty"`
@@ -495,6 +535,56 @@ func (s *QueryTrApiResponse) SetMsg(v string) *QueryTrApiResponse {
 	return s
 }
 
+type QueryTestCreateRequest struct {
+	// OAuth模式下的授权token
+	AuthToken *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+}
+
+func (s QueryTestCreateRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QueryTestCreateRequest) GoString() string {
+	return s.String()
+}
+
+func (s *QueryTestCreateRequest) SetAuthToken(v string) *QueryTestCreateRequest {
+	s.AuthToken = &v
+	return s
+}
+
+type QueryTestCreateResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+}
+
+func (s QueryTestCreateResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QueryTestCreateResponse) GoString() string {
+	return s.String()
+}
+
+func (s *QueryTestCreateResponse) SetReqMsgId(v string) *QueryTestCreateResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *QueryTestCreateResponse) SetResultCode(v string) *QueryTestCreateResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *QueryTestCreateResponse) SetResultMsg(v string) *QueryTestCreateResponse {
+	s.ResultMsg = &v
+	return s
+}
+
 type BenchCreateTestForRequest struct {
 	// OAuth模式下的授权token
 	AuthToken *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
@@ -638,10 +728,11 @@ type Client struct {
 	MaxRequestsPerHost      *int
 }
 
-/**
- * Init client with Config
- * @param config config contains the necessary information to create a client
- */
+// Description:
+//
+// # Init client with Config
+//
+// @param config - config contains the necessary information to create a client
 func NewClient(config *Config) (*Client, error) {
 	client := new(Client)
 	err := client.Init(config)
@@ -649,7 +740,7 @@ func NewClient(config *Config) (*Client, error) {
 }
 
 func (client *Client) Init(config *Config) (_err error) {
-	if tea.BoolValue(util.IsUnset(tea.ToMap(config))) {
+	if tea.BoolValue(util.IsUnset(config)) {
 		_err = tea.NewSDKError(map[string]interface{}{
 			"code":    "ParameterMissing",
 			"message": "'config' can not be unset",
@@ -678,16 +769,23 @@ func (client *Client) Init(config *Config) (_err error) {
 	return nil
 }
 
-/**
- * Encapsulate the request and invoke the network
- * @param action api name
- * @param protocol http or https
- * @param method e.g. GET
- * @param pathname pathname of every api
- * @param request which contains request params
- * @param runtime which controls some details of call api, such as retry times
- * @return the response
- */
+// Description:
+//
+// # Encapsulate the request and invoke the network
+//
+// @param action - api name
+//
+// @param protocol - http or https
+//
+// @param method - e.g. GET
+//
+// @param pathname - pathname of every api
+//
+// @param request - which contains request params
+//
+// @param runtime - which controls some details of call api, such as retry times
+//
+// @return the response
 func (client *Client) DoRequest(version *string, action *string, protocol *string, method *string, pathname *string, request map[string]interface{}, headers map[string]*string, runtime *util.RuntimeOptions) (_result map[string]interface{}, _err error) {
 	_err = tea.Validate(runtime)
 	if _err != nil {
@@ -796,10 +894,11 @@ func (client *Client) DoRequest(version *string, action *string, protocol *strin
 	return _resp, _err
 }
 
-/**
- * Description: 测试流程使用
- * Summary: 测试流程使用
- */
+// Description:
+//
+// Description: 测试流程使用
+//
+// Summary: 测试流程使用
 func (client *Client) QueryDemoTestsysyTesxXxx(request *QueryDemoTestsysyTesxXxxRequest) (_result *QueryDemoTestsysyTesxXxxResponse, _err error) {
 	runtime := &util.RuntimeOptions{}
 	headers := make(map[string]*string)
@@ -812,10 +911,11 @@ func (client *Client) QueryDemoTestsysyTesxXxx(request *QueryDemoTestsysyTesxXxx
 	return _result, _err
 }
 
-/**
- * Description: 测试流程使用
- * Summary: 测试流程使用
- */
+// Description:
+//
+// Description: 测试流程使用
+//
+// Summary: 测试流程使用
 func (client *Client) QueryDemoTestsysyTesxXxxEx(request *QueryDemoTestsysyTesxXxxRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *QueryDemoTestsysyTesxXxxResponse, _err error) {
 	_err = util.ValidateModel(request)
 	if _err != nil {
@@ -830,10 +930,11 @@ func (client *Client) QueryDemoTestsysyTesxXxxEx(request *QueryDemoTestsysyTesxX
 	return _result, _err
 }
 
-/**
- * Description: tri测试，调试通过接口
- * Summary: tri测试，调试通过接口
- */
+// Description:
+//
+// Description: tri测试，调试通过接口
+//
+// Summary: tri测试，调试通过接口
 func (client *Client) QueryDebugPassed(request *QueryDebugPassedRequest) (_result *QueryDebugPassedResponse, _err error) {
 	runtime := &util.RuntimeOptions{}
 	headers := make(map[string]*string)
@@ -846,10 +947,11 @@ func (client *Client) QueryDebugPassed(request *QueryDebugPassedRequest) (_resul
 	return _result, _err
 }
 
-/**
- * Description: tri测试，调试通过接口
- * Summary: tri测试，调试通过接口
- */
+// Description:
+//
+// Description: tri测试，调试通过接口
+//
+// Summary: tri测试，调试通过接口
 func (client *Client) QueryDebugPassedEx(request *QueryDebugPassedRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *QueryDebugPassedResponse, _err error) {
 	_err = util.ValidateModel(request)
 	if _err != nil {
@@ -864,10 +966,11 @@ func (client *Client) QueryDebugPassedEx(request *QueryDebugPassedRequest, heade
 	return _result, _err
 }
 
-/**
- * Description: tri测试，内部接口且调用失败
- * Summary: tri测试，内部接口且调用失败
- */
+// Description:
+//
+// Description: tri测试，内部接口且调用失败
+//
+// Summary: tri测试，内部接口且调用失败
 func (client *Client) QueryInternalFailure(request *QueryInternalFailureRequest) (_result *QueryInternalFailureResponse, _err error) {
 	runtime := &util.RuntimeOptions{}
 	headers := make(map[string]*string)
@@ -880,10 +983,11 @@ func (client *Client) QueryInternalFailure(request *QueryInternalFailureRequest)
 	return _result, _err
 }
 
-/**
- * Description: tri测试，内部接口且调用失败
- * Summary: tri测试，内部接口且调用失败
- */
+// Description:
+//
+// Description: tri测试，内部接口且调用失败
+//
+// Summary: tri测试，内部接口且调用失败
 func (client *Client) QueryInternalFailureEx(request *QueryInternalFailureRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *QueryInternalFailureResponse, _err error) {
 	_err = util.ValidateModel(request)
 	if _err != nil {
@@ -898,10 +1002,11 @@ func (client *Client) QueryInternalFailureEx(request *QueryInternalFailureReques
 	return _result, _err
 }
 
-/**
- * Description: tr协议测试使用，外部接口且调用不通过
- * Summary: tr协议测试使用，外部接口且调用不通过
- */
+// Description:
+//
+// Description: tr协议测试使用，外部接口且调用不通过
+//
+// Summary: tr协议测试使用，外部接口且调用不通过
 func (client *Client) QueryExternalFailure(request *QueryExternalFailureRequest) (_result *QueryExternalFailureResponse, _err error) {
 	runtime := &util.RuntimeOptions{}
 	headers := make(map[string]*string)
@@ -914,10 +1019,11 @@ func (client *Client) QueryExternalFailure(request *QueryExternalFailureRequest)
 	return _result, _err
 }
 
-/**
- * Description: tr协议测试使用，外部接口且调用不通过
- * Summary: tr协议测试使用，外部接口且调用不通过
- */
+// Description:
+//
+// Description: tr协议测试使用，外部接口且调用不通过
+//
+// Summary: tr协议测试使用，外部接口且调用不通过
 func (client *Client) QueryExternalFailureEx(request *QueryExternalFailureRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *QueryExternalFailureResponse, _err error) {
 	_err = util.ValidateModel(request)
 	if _err != nil {
@@ -932,10 +1038,11 @@ func (client *Client) QueryExternalFailureEx(request *QueryExternalFailureReques
 	return _result, _err
 }
 
-/**
- * Description: tr接口
- * Summary: tr接口
- */
+// Description:
+//
+// Description: tr接口
+//
+// Summary: tr接口
 func (client *Client) QueryTrApi(request *QueryTrApiRequest) (_result *QueryTrApiResponse, _err error) {
 	runtime := &util.RuntimeOptions{}
 	headers := make(map[string]*string)
@@ -948,10 +1055,11 @@ func (client *Client) QueryTrApi(request *QueryTrApiRequest) (_result *QueryTrAp
 	return _result, _err
 }
 
-/**
- * Description: tr接口
- * Summary: tr接口
- */
+// Description:
+//
+// Description: tr接口
+//
+// Summary: tr接口
 func (client *Client) QueryTrApiEx(request *QueryTrApiRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *QueryTrApiResponse, _err error) {
 	_err = util.ValidateModel(request)
 	if _err != nil {
@@ -966,10 +1074,47 @@ func (client *Client) QueryTrApiEx(request *QueryTrApiRequest, headers map[strin
 	return _result, _err
 }
 
-/**
- * Description: 测试使用
- * Summary: 测试使用
- */
+// Description:
+//
+// Description: 用于个人工作台二期测试使用
+//
+// Summary: 用于个人工作台二期测试使用
+func (client *Client) QueryTestCreate(request *QueryTestCreateRequest) (_result *QueryTestCreateResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &QueryTestCreateResponse{}
+	_body, _err := client.QueryTestCreateEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 用于个人工作台二期测试使用
+//
+// Summary: 用于个人工作台二期测试使用
+func (client *Client) QueryTestCreateEx(request *QueryTestCreateRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *QueryTestCreateResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &QueryTestCreateResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("antcloud.tritestdemo.test.create.query"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 测试使用
+//
+// Summary: 测试使用
 func (client *Client) BenchCreateTestFor(request *BenchCreateTestForRequest) (_result *BenchCreateTestForResponse, _err error) {
 	runtime := &util.RuntimeOptions{}
 	headers := make(map[string]*string)
@@ -982,10 +1127,11 @@ func (client *Client) BenchCreateTestFor(request *BenchCreateTestForRequest) (_r
 	return _result, _err
 }
 
-/**
- * Description: 测试使用
- * Summary: 测试使用
- */
+// Description:
+//
+// Description: 测试使用
+//
+// Summary: 测试使用
 func (client *Client) BenchCreateTestForEx(request *BenchCreateTestForRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *BenchCreateTestForResponse, _err error) {
 	_err = util.ValidateModel(request)
 	if _err != nil {
@@ -1000,10 +1146,11 @@ func (client *Client) BenchCreateTestForEx(request *BenchCreateTestForRequest, h
 	return _result, _err
 }
 
-/**
- * Description: 测试使用
- * Summary: 测试使用
- */
+// Description:
+//
+// Description: 测试使用
+//
+// Summary: 测试使用
 func (client *Client) OneCreateTestForBench(request *OneCreateTestForBenchRequest) (_result *OneCreateTestForBenchResponse, _err error) {
 	runtime := &util.RuntimeOptions{}
 	headers := make(map[string]*string)
@@ -1016,10 +1163,11 @@ func (client *Client) OneCreateTestForBench(request *OneCreateTestForBenchReques
 	return _result, _err
 }
 
-/**
- * Description: 测试使用
- * Summary: 测试使用
- */
+// Description:
+//
+// Description: 测试使用
+//
+// Summary: 测试使用
 func (client *Client) OneCreateTestForBenchEx(request *OneCreateTestForBenchRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *OneCreateTestForBenchResponse, _err error) {
 	_err = util.ValidateModel(request)
 	if _err != nil {
